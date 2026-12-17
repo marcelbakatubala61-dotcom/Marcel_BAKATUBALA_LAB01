@@ -1,0 +1,26 @@
+# UPL Mining Data Platform - LAB-01 : service MinIO (Data Lake)
+#
+# Image : l'image officielle quay.io/minio/minio n'est plus telechargeable
+# publiquement (erreur 401 Unauthorized depuis septembre 2026). Elle est
+# remplacee par Silo, fork communautaire compatible MinIO, en version figee.
+#
+# Les identifiants sont lus dans le fichier .env place a cote de ce fichier
+# (variables MINIO_ROOT_USER et MINIO_ROOT_PASSWORD, voir .env.example).
+#
+# Demarrage : docker compose up -d
+# Etat      : docker compose ps
+
+services:
+  minio:
+    image: docker.io/pgsty/silo:RELEASE.2026-10-26T00-00-00Z
+    container_name: upl-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"   # API S3
+      - "9001:9001"   # Console web
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
